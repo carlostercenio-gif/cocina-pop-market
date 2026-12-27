@@ -13,7 +13,7 @@ function franja() {
   const card = (titulo, texto, boton, accion, fotos = '') => `<div style="width:240px;flex:none;border:1px solid var(--border);border-radius:18px;padding:12px"><div style="display:flex;gap:2px;border-radius:12px;overflow:hidden;margin-bottom:8px">${fotos}</div><small style="color:var(--accent);font-weight:700">${titulo}</small><p style="margin:6px 0 10px;font-weight:700">${texto}</p><button style="${pill}" onclick="${accion}">${boton}</button></div>`;
   const combos = vis.map(p => { const q = prod(p.comboCon); if (!q || !p.comboPre || !Math.min(getStock(p), getStock(q))) return '';
     return card('COMBO POP', `${esc(p.nom)} + ${esc(q.nom)} · $${(+p.comboPre).toLocaleString('es-AR')}`, 'Agregar', `popCombo('${p.id}')`, p.comboFoto ? foto(p.comboFoto, 'Combo') : foto(getFotos(p)[0], p.nom) + foto(getFotos(q)[0], q.nom)); });
-  const nov = vis.filter(p => p.novedad).map(p => card('NOVEDAD', esc(p.nom), 'Compartir', `popShare('${p.id}')`, foto(getFotos(p)[0], p.nom)));
+  const nov = vis.filter(p => p.novedad).map(p => card('NOVEDAD', esc(p.nom), 'Agregar', `popAgregar('${p.id}')`, foto(getFotos(p)[0], p.nom)).replace(/<\/button><\/div>$/, `</button> <button style="${pill};background:var(--black)" onclick="popShare('${p.id}')">Compartir</button></div>`));
   box.innerHTML = `<div style="display:flex;gap:10px;overflow-x:auto;padding:12px">${combos.join('')}${nov.join('')}</div>`;
 }
 const render = renderProducts;
@@ -22,6 +22,11 @@ renderProducts = list => { render(list); franja(); list.forEach((p, i) => {
   if (el && t) { (el.querySelector('.card-body') || el).insertAdjacentHTML('afterbegin', `<span style="display:inline-block;margin-bottom:6px;background:var(--black);color:#fff;border-radius:20px;padding:4px 10px;font-size:11px">${esc(t)}</span>`); }
 }); };
 
+window.popAgregar = id => { const p = prod(id), stock = getStock(p);
+  if (!stock) return showToast('Sin stock momentáneamente');
+  if ((cart[id]?.qty || 0) >= stock) return showToast('No hay más stock disponible');
+  addCart(id, p.nom, p.pre || 0, stock, p.cat); showToast('Agregado ✓');
+};
 window.popShare = id => wa(`Novedad en Cocina Pop: ${prod(id).nom} ${location.origin}`);
 window.popCombo = id => {
   const p = prod(id), q = prod(p.comboCon), k = 'cb_' + id, n = cart[k]?.qty || 0;
