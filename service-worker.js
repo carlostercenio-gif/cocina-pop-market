@@ -1,4 +1,4 @@
-const CACHE = 'cp-market-v6';
+const CACHE = 'cp-market-v7';
 const ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', e => {
