@@ -7,21 +7,33 @@ const wa = t => window.open('https://wa.me/?text=' + encodeURIComponent(t));
 const pill = 'background:var(--accent);color:#fff;border:none;border-radius:30px;padding:9px 14px;font-weight:700;cursor:pointer';
 
 const box = document.createElement('div'); $('grid').before(box);
+let todo = false;
 function franja() {
-  const vis = allProducts.filter(p => p.visible !== false);
+  const vis = allProducts.filter(p => p.visible !== false && (todo || (p.cat || '').toUpperCase() === currentUnit));
   const foto = (url, alt) => url ? `<img src="${url}" alt="${esc(alt)}" style="flex:1;min-width:0;height:130px;object-fit:cover">` : '';
   const card = (titulo, texto, boton, accion, fotos = '') => `<div style="width:240px;flex:none;border:1px solid var(--border);border-radius:18px;padding:12px"><div style="display:flex;gap:2px;border-radius:12px;overflow:hidden;margin-bottom:8px">${fotos}</div><small style="color:var(--accent);font-weight:700">${titulo}</small><p style="margin:6px 0 10px;font-weight:700">${texto}</p><button style="${pill}" onclick="${accion}">${boton}</button></div>`;
   const combos = vis.map(p => { const q = prod(p.comboCon); if (!q || !p.comboPre || !Math.min(getStock(p), getStock(q))) return '';
     return card('COMBO POP', `${esc(p.nom)} + ${esc(q.nom)} · $${(+p.comboPre).toLocaleString('es-AR')}`, 'Agregar', `popCombo('${p.id}')`, p.comboFoto ? foto(p.comboFoto, 'Combo') : foto(getFotos(p)[0], p.nom) + foto(getFotos(q)[0], q.nom)); });
   const nov = vis.filter(p => p.novedad).map(p => card('NOVEDAD', esc(p.nom), 'Agregar', `popAgregar('${p.id}')`, foto(getFotos(p)[0], p.nom)).replace(/<\/button><\/div>$/, `</button> <button style="${pill};background:var(--black)" onclick="popShare('${p.id}')">Compartir</button></div>`));
-  box.innerHTML = `<div style="display:flex;gap:10px;overflow-x:auto;padding:12px">${combos.join('')}${nov.join('')}</div>`;
+  box.innerHTML = `<div style="display:flex;gap:10px;padding:12px;${todo ? 'flex-wrap:wrap;justify-content:center;padding-bottom:100px' : 'overflow-x:auto'}">${combos.join('')}${nov.join('')}</div>`;
+  if (todo && !combos.join('') && !nov.length) box.innerHTML = '<p style="text-align:center;padding:40px">Pronto hay combos y novedades</p>';
 }
 const render = renderProducts;
-renderProducts = list => { render(list); franja(); list.forEach((p, i) => {
+renderProducts = list => { todo = false; $('grid').style.display = ''; render(list); franja(); list.forEach((p, i) => {
   const el = $('grid').children[i], s = getStock(p), t = p.tag || (s > 0 && s <= 2 ? 'Últimas unidades' : '');
   if (el && t) { (el.querySelector('.card-body') || el).insertAdjacentHTML('afterbegin', `<span style="display:inline-block;margin-bottom:6px;background:var(--black);color:#fff;border-radius:20px;padding:4px 10px;font-size:11px">${esc(t)}</span>`); }
 }); };
 
+const todoBtn = document.createElement('button');
+todoBtn.type = 'button'; todoBtn.textContent = '★ Combos y novedades';
+todoBtn.style.cssText = pill + ';display:block;width:calc(100% - 24px);margin:10px 12px 0;padding:12px';
+box.before(todoBtn);
+todoBtn.onclick = () => {
+  todo = true; franja(); $('grid').style.display = 'none';
+  $('sectionLabel').textContent = 'Combos y novedades'; $('sectionCount').textContent = '';
+  $('subcatsList').innerHTML = '';
+  document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+};
 window.popAgregar = id => { const p = prod(id), stock = getStock(p);
   if (!stock) return showToast('Sin stock momentáneamente');
   if ((cart[id]?.qty || 0) >= stock) return showToast('No hay más stock disponible');
