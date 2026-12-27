@@ -128,6 +128,35 @@ document.querySelector('.units-wrap').addEventListener('click', e => { if (e.isT
 const banner = renderEnvioGratisBanner;
 renderEnvioGratisBanner = () => { banner(); ordenar(); if (!tocado) abrirPrimera(); };
 
+// Portada editable desde el modo administrador
+const tit = document.querySelector('.hero-title'), txt = document.querySelector('.hero-body');
+const inicial = { titulo: 'Comida\nreal.\nPop.', texto: txt.textContent.trim() };
+const portada = () => getConfig().portada || inicial;
+function pintar() {
+  const l = portada().titulo.split('\n').map(esc), ultima = l.pop();
+  tit.innerHTML = [...l, `<em>${ultima}</em>`].join('<br>');
+  txt.textContent = portada().texto;
+}
+const editor = document.createElement('div'); editor.id = 'popPortada';
+editor.style.cssText = 'padding:10px';
+panel.after(editor);
+document.head.insertAdjacentHTML('beforeend', '<style>#popPortada{display:none}body.admin #popPortada{display:block}</style>');
+function cargar() {
+  editor.innerHTML = `<small>Portada: título (un renglón por línea) y texto</small><textarea id="xTit" rows="3" style="${css}">${esc(portada().titulo)}</textarea><input id="xTxt" style="${css}" value="${esc(portada().texto)}"><button type="button" id="xPortada" style="${pill}">Guardar portada</button>`;
+  $('xPortada').onclick = async () => {
+    const titulo = $('xTit').value.trim(), texto = $('xTxt').value.trim();
+    if (!titulo) return showToast('Escribí un título');
+    await saveConfig({ ...getConfig(), portada: { titulo, texto } }); pintar(); showToast('Portada guardada ✓');
+  };
+}
+pintar(); cargar();
+const banner2 = renderEnvioGratisBanner;
+renderEnvioGratisBanner = () => { banner2(); pintar(); cargar(); };
+
+// El celular que entra como administrador deja de contar visitas
+const entrar = enterAdmin;
+enterAdmin = (...a) => { localStorage.setItem('cp_dueno', '1'); return entrar(...a); };
+
 // Día para envíos (retiro ya lo pide)
 $('fNombre').insertAdjacentHTML('beforebegin', `<label>¿Para qué día? (opcional)<input type="date" id="popDia" style="${css}"></label>`);
 })();

@@ -2123,6 +2123,7 @@ if (savedAccent) {
   });
 }
 async function registrarVisita() {
+  if (localStorage.getItem('cp_dueno')) return; // no contar al dueño
   const hoy = new Date().toLocaleDateString('es-AR');
   const { data } = await supabaseClient.from('visitas').select('*').eq('id','stats').single();
   if (!data) return;
