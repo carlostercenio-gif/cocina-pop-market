@@ -17,8 +17,8 @@ function franja() {
 }
 const render = renderProducts;
 renderProducts = list => { render(list); franja(); list.forEach((p, i) => {
-  const el = $('grid').children[i], s = getStock(p), t = p.tag || (s > 0 && s <= 3 ? 'Últimas unidades' : '');
-  if (el && t) { el.style.position = 'relative'; el.insertAdjacentHTML('beforeend', `<span style="position:absolute;top:8px;right:8px;z-index:3;background:var(--black);color:#fff;border-radius:20px;padding:4px 10px;font-size:11px">${esc(t)}</span>`); }
+  const el = $('grid').children[i], s = getStock(p), t = p.tag || (s > 0 && s <= 2 ? 'Últimas unidades' : '');
+  if (el && t) { (el.querySelector('.card-body') || el).insertAdjacentHTML('afterbegin', `<span style="display:inline-block;margin-bottom:6px;background:var(--black);color:#fff;border-radius:20px;padding:4px 10px;font-size:11px">${esc(t)}</span>`); }
 }); };
 
 window.popShare = id => wa(`Novedad en Cocina Pop: ${prod(id).nom} ${location.origin}`);
@@ -66,6 +66,19 @@ openUpload = id => { upload(id); const p = prod(id) || {};
   $('xCombo').innerHTML = '<option value="">Sin combo</option>' + allProducts.filter(q => q.id !== id).map(q => `<option value="${q.id}">Combo con ${esc(q.nom)}</option>`).join('');
   $('xTag').value = p.tag || ''; $('xNov').checked = !!p.novedad; $('xPrep').value = p.prep || ''; $('xCombo').value = p.comboCon || ''; $('xComboPre').value = p.comboPre || '';
 };
+
+// Un pedido cancelado devuelve el stock una sola vez
+let ocupado = false;
+const cambiar = cambiarEstado, borrar = borrarPedido;
+cambiarEstado = async (id, estado) => {
+  if (ocupado) return; ocupado = true;
+  try {
+    const { data: p } = await supabaseClient.from('pedidos').select('estado').eq('id', id).single();
+    if (p?.estado === 'CANCELADO') return showToast('Ese pedido ya está cancelado');
+    await cambiar(id, estado);
+  } finally { ocupado = false; }
+};
+borrarPedido = async id => { if (ocupado) return; ocupado = true; try { await borrar(id); } finally { ocupado = false; } };
 
 // Día para envíos (retiro ya lo pide)
 $('fNombre').insertAdjacentHTML('beforebegin', `<label>¿Para qué día? (opcional)<input type="date" id="popDia" style="${css}"></label>`);

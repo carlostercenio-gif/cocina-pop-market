@@ -1010,7 +1010,7 @@ function updateSheetStock(stock, inCart) {
   if (!el) return;
   const r = stock - inCart;
   if (stock===0) { el.textContent='Sin stock momentáneamente'; el.className='sheet-stock low'; }
-  else if (r<=3) { el.textContent=`Últimas ${r} unidades`; el.className='sheet-stock low'; }
+  else if (r<=2) { el.textContent=`Últimas ${r} unidades`; el.className='sheet-stock low'; }
   else { el.textContent=`${stock} disponibles`; el.className='sheet-stock'; }
 }
 
@@ -1973,7 +1973,7 @@ if (p && p.reservas && p.estado !== 'ENTREGADO' && p.estado !== 'CANCELADO') {
 async function borrarPedido(id) {
   if (!confirm('¿Eliminar este pedido?')) return;
   const { data: p } = await supabaseClient.from('pedidos').select('*').eq('id', id).single();
-  if (p && p.reservas && p.estado !== 'ENTREGADO') {
+  if (p && p.reservas && p.estado !== 'ENTREGADO' && p.estado !== 'CANCELADO') {
     for (const r of p.reservas) {
       const { data: prodRow } = await supabaseClient.from('productos').select('id, data').eq('id', r.id).single();
       if (!prodRow) continue;
