@@ -410,6 +410,10 @@ body::before{display:none}
   </div>
 </div>
 
+<div id="appBar" style="display:flex;gap:8px;padding:10px 12px;background:var(--black)">
+  <button class="app-btn" id="btnInstalar" style="background:var(--accent)" onclick="instalarApp()">Instalar app</button>
+  <button class="app-btn" onclick="compartirApp()">Compartir</button>
+</div>
 <div class="units-wrap">
   <div class="units">
     <button class="unit-btn active" onclick="setUnit('FREEZER',this)"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>FREEZER</button>
@@ -2164,6 +2168,25 @@ if (localStorage.getItem('cp_notif') === '1') {
     const btn = document.getElementById('btnNotif');
     if (btn) btn.textContent = '🔕 DESACTIVAR NOTIFICACIONES';
   }, 500);
+}
+</script>
+<style>.app-btn{flex:1;padding:12px;border-radius:30px;border:1px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:14px;cursor:pointer}</style>
+<script>
+let pedidoInstalar = null;
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (instalada) document.getElementById('btnInstalar').style.display = 'none';
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; });
+window.addEventListener('appinstalled', () => { document.getElementById('btnInstalar').style.display = 'none'; });
+async function instalarApp() {
+  if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios ? 'En Safari: tocá Compartir y después "Agregar a inicio".'
+            : 'En Chrome: tocá los tres puntitos y después "Instalar app" o "Agregar a pantalla principal".');
+}
+function compartirApp() {
+  const url = location.origin, texto = 'Mirá Cocina Pop Market';
+  if (navigator.share) navigator.share({ title: 'Cocina Pop', text: texto, url }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url));
 }
 </script>
 </body>

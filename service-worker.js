@@ -1,4 +1,4 @@
-const CACHE = 'cp-market-v7';
+const CACHE = 'cp-market-v8';
 const ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', e => {
@@ -28,8 +28,6 @@ self.addEventListener('fetch', e => {
   
  // Solo cachear archivos estáticos propios
   e.respondWith(
-    caches.match(e.request).then(cached => {
-      return cached || fetch(e.request);
-    })
+    fetch(e.request).catch(() => caches.match(e.request))
   );
 });
