@@ -307,6 +307,55 @@ body.admin .card-admin-actions{display:flex}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--black);color:var(--cream);padding:12px 24px;font-family:var(--font-d);font-size:13px;letter-spacing:2px;text-transform:uppercase;z-index:600;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
+<style>
+/* ══ LOOK 2027: borrar este bloque <style> para volver al diseño anterior ══ */
+:root{--cream:#fff;--bone:#f6f1f4;--black:#0d0b0c;--white:#fff;--accent:#e5007e;--muted:#6f676b;--border:#eadfe5}
+body::before{display:none}
+.header{border-bottom:none}
+.cart-pill{background:var(--accent);color:#fff}
+.cart-num{background:#fff;color:var(--black)}
+.hero{border-bottom:none}
+.hero-inner{min-height:220px;background:var(--black)}
+.hero-bg{background:radial-gradient(var(--accent) 2px,transparent 2.5px) 0 0/14px 14px;-webkit-mask-image:linear-gradient(225deg,#000,transparent 55%);mask-image:linear-gradient(225deg,#000,transparent 55%)}
+.hero-deco{display:none}
+.hero-title{color:#fff}
+.hero-body{color:#e9dfe4;font-style:normal;font-weight:400}
+.grid{gap:12px;padding:0 12px 100px;background:transparent;border-top:none}
+.card{border-radius:18px;overflow:hidden;border:1px solid var(--border)}
+.card-img{aspect-ratio:4/5}
+.card-tag{border-radius:20px;background:var(--accent);color:#fff;padding:4px 10px}
+.card-body{border-top:none}
+.card-desc{font-style:normal;font-weight:400}
+.add-btn{border-radius:50%;width:40px;height:40px;background:var(--accent);color:#fff}
+.add-btn:active{background:var(--black)}
+.logo{text-transform:none;letter-spacing:-.5px;font-family:var(--font-h)}
+.units-wrap{background:var(--black)}
+.units{gap:4px;padding:10px 8px}
+.unit-btn{border:none;border-radius:30px;padding:9px 2px;color:#cfc5ca;letter-spacing:.5px;gap:4px}
+.unit-btn.active{background:var(--accent);color:#fff}
+.unit-btn svg,.cart-pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.subcats-wrap{border-bottom:1px solid var(--border);top:118px}
+.subcats{gap:8px;padding:8px 12px}
+.subcat{border:1px solid var(--border);border-radius:20px;padding:7px 14px}
+.subcat.active{background:var(--black);border-color:var(--black);color:#fff}
+.hero-inner{min-height:260px;background:var(--accent)}
+.hero-bg{background:radial-gradient(rgba(255,255,255,.35) 2px,transparent 2.5px) 0 0/14px 14px}
+.hero-eyebrow{display:none}
+.hero-title{font-size:64px;text-transform:none}
+.hero-title em{color:#fff;background:var(--black);padding:0 8px}
+.hero-body{color:#fff}
+.grid .card:first-child{grid-column:1/-1;border-radius:24px}
+.grid .card:first-child .card-img{aspect-ratio:4/3}
+.grid .card:first-child .card-name{font-size:22px}
+.sheet,.cart-sheet{border-top:none;border-radius:28px 28px 0 0}
+.sheet-close{border-radius:50%}
+.sheet-name{text-transform:none;font-size:32px}
+.sheet-desc{font-style:normal;font-weight:400}
+.sheet-add,.sheet-wa,.wa-btn,.save-btn{border-radius:30px}
+.sheet-add{background:var(--accent);color:#fff}
+.delivery-opt,.delivery-addr,.field input,.field textarea,.field select,.no-stock-btn{border-radius:14px}
+#orderBar{border-radius:30px 30px 0 0}
+</style>
 </head>
 <body>
 
@@ -319,7 +368,7 @@ body.admin .card-admin-actions{display:flex}
   <div class="logo">COCINA POP<span class="logo-sub">market</span></div>
   <div class="header-actions">
     <button class="cart-pill" onclick="openCart()">
-      🛒 Pedido <span class="cart-num" id="cartNum">0</span>
+      <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg> Pedido <span class="cart-num" id="cartNum">0</span>
     </button>
     <div class="admin-dot" onclick="openPin()"></div>
   </div>
@@ -335,7 +384,8 @@ body.admin .card-admin-actions{display:flex}
 <div class="admin-panel" id="adminPanel">
   <div class="admin-section-title">Color de temporada</div>
   <div class="season-grid">
-    <div class="swatch sw-rd active" onclick="setAccent('#e63946',this)">Rojo</div>
+    <div class="swatch" style="background:#e5007e;color:#fff" onclick="setAccent('#e5007e',this)">Magenta</div>
+    <div class="swatch sw-rd" onclick="setAccent('#e63946',this)">Rojo</div>
     <div class="swatch sw-ms" onclick="setAccent('#d4a017',this)">Mostaza</div>
     <div class="swatch sw-fg" onclick="setAccent('#2d5a3d',this)">Forest</div>
     <div class="swatch sw-kf" onclick="setAccent('#a0743a',this)">Kraft</div>
@@ -354,7 +404,7 @@ body.admin .card-admin-actions{display:flex}
     <div class="hero-deco">MARKET</div>
     <div class="hero-text">
       <div class="hero-eyebrow">Productos artesanales</div>
-      <h1 class="hero-title">Tu cocina<br><em>evoluciona</em></h1>
+      <h1 class="hero-title">Comida<br>real.<br><em>Pop.</em></h1>
       <p class="hero-body">Preparaciones y productos para llevar a tu mesa.</p>
     </div>
   </div>
@@ -362,10 +412,10 @@ body.admin .card-admin-actions{display:flex}
 
 <div class="units-wrap">
   <div class="units">
-    <button class="unit-btn active" onclick="setUnit('FREEZER',this)"><span>❄️</span>FREEZER</button>
-    <button class="unit-btn" onclick="setUnit('HELADERA',this)"><span>🧊</span>HELADERA</button>
-    <button class="unit-btn" onclick="setUnit('MARKET',this)"><span>🛍</span>MARKET</button>
-    <button class="unit-btn" onclick="setUnit('EXPRESS',this)"><span>🥧</span>EXPRESS</button>
+    <button class="unit-btn active" onclick="setUnit('FREEZER',this)"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>FREEZER</button>
+    <button class="unit-btn" onclick="setUnit('HELADERA',this)"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6v1M9 13v3"/></svg>HELADERA</button>
+    <button class="unit-btn" onclick="setUnit('MARKET',this)"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg>MARKET</button>
+    <button class="unit-btn" onclick="setUnit('EXPRESS',this)"><svg viewBox="0 0 24 24"><path d="M3 13a9 7 0 0118 0zM4 13l2 6h12l2-6M10 9l1 1M14 9l1 1"/></svg>EXPRESS</button>
   </div>
 </div>
 
@@ -720,7 +770,7 @@ let deliveryMode = 'retiro';
 const subcatsByUnit = { FREEZER: new Set(), HELADERA: new Set(), MARKET: new Set(), EXPRESS: new Set(['Pie','Bread','Jar','Yogur','Drink']) };
 const PH_CLASSES = ['ph-1','ph-2','ph-3','ph-4','ph-5','ph-6'];
 const EMOJIS = { FREEZER:'❄️', HELADERA:'🧊', MARKET:'🛍', EXPRESS:'🥧' };
-const LABELS = { FREEZER:'❄️ Freezer', HELADERA:'🧊 Heladera', MARKET:'🛍 Market', EXPRESS:'🥧 Express' };
+const LABELS = { FREEZER:'Freezer', HELADERA:'Heladera', MARKET:'Market', EXPRESS:'Express' };
 
 // ── STOCK ──
 function getStock(p) {
