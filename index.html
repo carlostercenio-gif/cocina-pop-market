@@ -1340,7 +1340,7 @@ async function saveProduct() {
   const now = new Date().toISOString();
   if (editingId) {
     const existing = allProducts.find(x=>x.id===editingId);
-    const newData = { ...existing, nom, descripcion:desc, pre, cat:unit, subcat, visible:true };
+    const newData = { ...existing, nom, descripcion:desc, pre, ...popExtras(), cat:unit, subcat, visible:true };
     delete newData.id;
     if (allFotos.length) { newData.fotos=allFotos; newData.foto=allFotos[0]; }
     const { error } = await supabaseClient.from('productos').update({ data:newData, updated_at:now }).eq('id', editingId);
@@ -1348,7 +1348,7 @@ async function saveProduct() {
     else { showToast('Producto actualizado ✓'); closeUpload(); fetchProducts(); }
   } else {
     const id = 'p_'+Date.now();
-    const newData = { nom, descripcion:desc, pre, cat:unit, subcat, visible:true, foto:allFotos[0]||null, fotos:allFotos, fechaCreacion:now, lotes:[], tips:[] };
+    const newData = { nom, descripcion:desc, pre, ...popExtras(), cat:unit, subcat, visible:true, foto:allFotos[0]||null, fotos:allFotos, fechaCreacion:now, lotes:[], tips:[] };
     const { error } = await supabaseClient.from('productos').insert({ id, data:newData, created_at:now, updated_at:now });
     if (error) showToast('Error al guardar');
     else { showToast('Producto publicado ✓'); closeUpload(); fetchProducts(); }
@@ -1500,6 +1500,8 @@ async function sendCartWA() {
     msg += `👤 *Nombre:* ${nombre}\n`;
     msg += `📱 *Tel:* ${tel}\n\n`;
     msg += `💳 *Pago:* ${pagoText}\n`;
+    const para = document.getElementById('popDia').value;
+    if (para) msg += `📅 *Para el día:* ${para.split('-').reverse().join('/')}\n`;
    const entrega = cfg.entrega || { dias: [], inicio: '18:00', fin: '22:00' };
     const diasNombres = ['','Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
     const diasEntregaStr = entrega.dias.map(d => diasNombres[d]).join(' · ');
@@ -1507,7 +1509,7 @@ async function sendCartWA() {
     msg += '\n¡Gracias! 🍔';
    window.open(`https://wa.me/${WA_NUMBER}?text=`+encodeURIComponent(msg));
     mostrarConfirm('envio', nombre, total);
-    const reservas = items.map(i => ({ id: Object.keys(cart).find(k => cart[k].name === i.name), qty: i.qty }));
+    const reservas = items.flatMap(i => i.parts ? i.parts.map(id => ({ id, qty: i.qty })) : [{ id: Object.keys(cart).find(k => cart[k].name === i.name), qty: i.qty }]);
     // Bajar stock al entrar el pedido
     for (const r of reservas) {
       const prod = allProducts.find(x => x.id === r.id);
@@ -1560,7 +1562,7 @@ async function sendCartWA() {
     msg += '\n¡Gracias! 🍔';
    window.open(`https://wa.me/${WA_NUMBER}?text=`+encodeURIComponent(msg));
     mostrarConfirm('retiro', nombre, subtotal);
-    const reservas = items.map(i => ({ id: Object.keys(cart).find(k => cart[k].name === i.name), qty: i.qty }));
+    const reservas = items.flatMap(i => i.parts ? i.parts.map(id => ({ id, qty: i.qty })) : [{ id: Object.keys(cart).find(k => cart[k].name === i.name), qty: i.qty }]);
     // Bajar stock al entrar el pedido
     for (const r of reservas) {
       const prod = allProducts.find(x => x.id === r.id);
@@ -2189,5 +2191,6 @@ function compartirApp() {
   else window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url));
 }
 </script>
+<script src="extras.js"></script>
 </body>
 </html>
