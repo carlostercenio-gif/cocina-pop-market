@@ -233,7 +233,7 @@ body.admin .card-admin-actions{display:flex}
 .field input,.field textarea,.field select{width:100%;background:var(--bone);border:1.5px solid var(--border);padding:13px 14px;color:var(--text);font-family:var(--font-b);font-size:15px;outline:none;-webkit-appearance:none;transition:border-color 0.2s;border-radius:0}
 .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--black)}
 .field textarea{resize:none;height:75px}
-.unit-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.unit-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .unit-pick{padding:12px 8px;border:1.5px solid var(--border);background:var(--bone);font-family:var(--font-d);font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-align:center;color:var(--muted);transition:all 0.2s}
 .unit-pick.sel{background:var(--black);color:var(--cream);border-color:var(--black)}
 .save-btn{width:100%;background:var(--black);color:var(--cream);border:none;padding:17px;font-family:var(--font-d);font-size:17px;font-weight:900;letter-spacing:3px;text-transform:uppercase;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:10px}
@@ -365,6 +365,7 @@ body.admin .card-admin-actions{display:flex}
     <button class="unit-btn active" onclick="setUnit('FREEZER',this)"><span>❄️</span>FREEZER</button>
     <button class="unit-btn" onclick="setUnit('HELADERA',this)"><span>🧊</span>HELADERA</button>
     <button class="unit-btn" onclick="setUnit('MARKET',this)"><span>🛍</span>MARKET</button>
+    <button class="unit-btn" onclick="setUnit('EXPRESS',this)"><span>🥧</span>EXPRESS</button>
   </div>
 </div>
 
@@ -535,6 +536,7 @@ body.admin .card-admin-actions{display:flex}
         <div class="unit-pick" onclick="pickUnit('FREEZER',this)">❄️ Freezer</div>
         <div class="unit-pick" onclick="pickUnit('HELADERA',this)">🧊 Heladera</div>
         <div class="unit-pick" onclick="pickUnit('MARKET',this)">🛍 Market</div>
+        <div class="unit-pick" onclick="pickUnit('EXPRESS',this)">🥧 Express</div>
       </div>
     </div>
     <div class="field" id="subcatField" style="display:none">
@@ -715,10 +717,10 @@ let carouselIndex = 0;
 let carouselPhotos = [];
 let deliveryMode = 'retiro';
 
-const subcatsByUnit = { FREEZER: new Set(), HELADERA: new Set(), MARKET: new Set() };
+const subcatsByUnit = { FREEZER: new Set(), HELADERA: new Set(), MARKET: new Set(), EXPRESS: new Set(['Pie','Bread','Jar','Yogur','Drink']) };
 const PH_CLASSES = ['ph-1','ph-2','ph-3','ph-4','ph-5','ph-6'];
-const EMOJIS = { FREEZER:'❄️', HELADERA:'🧊', MARKET:'🛍' };
-const LABELS = { FREEZER:'❄️ Freezer', HELADERA:'🧊 Heladera', MARKET:'🛍 Market' };
+const EMOJIS = { FREEZER:'❄️', HELADERA:'🧊', MARKET:'🛍', EXPRESS:'🥧' };
+const LABELS = { FREEZER:'❄️ Freezer', HELADERA:'🧊 Heladera', MARKET:'🛍 Market', EXPRESS:'🥧 Express' };
 
 // ── STOCK ──
 function getStock(p) {
@@ -1177,7 +1179,7 @@ function openUpload(id) {
       existingFotos = getFotos(p);
       renderPhotosPreview();
       if (p.cat) {
-  pickUnit(p.cat.toUpperCase(), document.querySelector(`.unit-pick:nth-child(${['FREEZER','HELADERA','MARKET'].indexOf(p.cat.toUpperCase())+1})`));
+  pickUnit(p.cat.toUpperCase(), document.querySelector(`.unit-pick:nth-child(${['FREEZER','HELADERA','MARKET','EXPRESS'].indexOf(p.cat.toUpperCase())+1})`));
   if (p.subcat) { const sel = document.getElementById('fSubcat'); sel.value = p.subcat; }
 }
     }
@@ -1949,7 +1951,7 @@ function descargarTicketPedido(id) {
   });
 }
 
-const UNIT_EMOJI = { FREEZER: '❄️', HELADERA: '🧊', MARKET: '🛍' };
+const UNIT_EMOJI = { FREEZER: '❄️', HELADERA: '🧊', MARKET: '🛍', EXPRESS: '🥧' };
 
 function descargarEtiquetasPedido(id) {
   supabaseClient.from('pedidos').select('*').eq('id', id).single().then(({ data: p }) => {
